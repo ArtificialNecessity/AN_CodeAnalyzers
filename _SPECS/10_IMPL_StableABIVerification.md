@@ -78,11 +78,11 @@ Detect all categories of silent binary compatibility breaks — changes that com
 
 ### Analyzer Rules
 
-#### AN0002: Avoid public const in libraries (suggest static readonly)
+#### AN0002: Avoid public const in libraries (suggest `public static readonly` for API values, `internal const` for non-exported ones)
 
 - ID: `AN0002`
 - Severity: Warning
-- Message: `Public const '{0}' is baked into callers at compile time. Consider 'public static readonly' unless the value is a true universal constant.`
+- Message: `Public const '{0}' is baked into callers at compile time. Use 'public static readonly' if it is part of this assembly's public API, or 'internal const' if nothing outside the assembly needs it; mark true universal constants [PermanentConst].`
 
 **Suppression:** Via `[SuppressMessage]` or `.editorconfig` for values that genuinely never change (e.g., `Math.PI`-style constants).
 

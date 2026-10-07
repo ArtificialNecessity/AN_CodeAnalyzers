@@ -324,6 +324,21 @@ internal enum ImportantState { Ready = 0, Running = 1, Done = 2 }
 
 A **warning** (not error) that fires on `public const` fields in public types. The C# compiler inlines const values into the caller's assembly, so changing a const value in a library silently breaks consumers unless they recompile.
 
+**Two fixes - pick by who consumes the value:**
+
+| Fix | When | Effect |
+|---|---|---|
+| `public static readonly` | the value is part of a **library's** public API | callers read it at run time; the library can change it without consumers recompiling |
+| `internal const` | nothing outside the assembly needs it (an **end application**, or an assembly-internal constant) | keeps const semantics (`switch` labels, attribute arguments, default parameters) and simply stops exporting it |
+
+```csharp
+public static class Limits
+{
+    public static readonly int MaxRetries = 3;   // library API value: read at run time
+    internal const int WorkerCount = 4;          // app/internal constant: still a const, not exported
+}
+```
+
 **Suppress with `[PermanentConst]`** for values that genuinely never change:
 
 ```csharp

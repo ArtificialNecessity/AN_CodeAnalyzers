@@ -10,6 +10,27 @@ namespace AN.CodeAnalyzers.Tests.StableABIVerification
         // ──────────────────────────────────────────────
 
         [Fact]
+        public async Task PublicConst_Message_RecommendsBothFixes()
+        {
+            // The guidance is two-sided on purpose: 'public static readonly' for library API values, 'internal const' when the
+            // value is not consumed outside the assembly (end apps). A message naming only one fix sends app authors the wrong way.
+            const string testSource = @"
+public class Config
+{
+    public const int {|#0:MaxRetries|} = 3;
+}";
+            var analyzerTest = PublicConstAnalyzerVerifierHelper.CreateDiagnosticsTest(
+                testSource,
+                new[]
+                {
+                    PublicConstAnalyzerVerifierHelper.ExpectAN0002(0, "Config.MaxRetries")
+                        .WithMessage("Public const 'Config.MaxRetries' is baked into callers at compile time. Use 'public static readonly' if it is part of this assembly's public API, or 'internal const' if nothing outside the assembly needs it; mark true universal constants [PermanentConst]."),
+                });
+
+            await analyzerTest.RunAsync();
+        }
+
+        [Fact]
         public async Task PublicConst_Int_ReportsWarning()
         {
             const string testSource = @"
